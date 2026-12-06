@@ -633,7 +633,10 @@ class Home {
         }
         newsElement.addEventListener('click', openNewsLink)
         newsElement.addEventListener('auxclick', openNewsLink)
-        let news = await config.getNews().then(res => res).catch(err => false);
+        let news = await config.getNews().catch(error => {
+            console.error('[News] Impossible de charger le flux RSS :', error)
+            return false
+        });
         if (news) {
             if (!news.length) {
                 let blockNews = document.createElement('div');
@@ -968,7 +971,8 @@ class Home {
 
             verify: options.verify,
 
-            ignored: [...options.ignored],
+            // Ixeris creates this local preference file even if it is absent from the modpack manifest.
+            ignored: [...new Set([...(options.ignored ?? []), 'config/ixeris.toml'])],
 
             hidden: hiddenEntries,
 

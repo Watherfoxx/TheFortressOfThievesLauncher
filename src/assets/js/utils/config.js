@@ -50,7 +50,11 @@ class Config {
     }
 
     async getNews() {
-        let rss = await fetch(news).then(res => res.text());
+        // The installed launcher has a persistent Chromium cache. Request a
+        // fresh response so a stale cache entry cannot block the news feed.
+        const response = await fetch(news, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Le flux RSS a répondu avec le statut HTTP ${response.status}`);
+        let rss = await response.text();
         let rssparse = JSON.parse(convert.xml2json(rss, { compact: true }));
         let data = [];
         if (rssparse.rss.channel.item.length) {
